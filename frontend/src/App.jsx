@@ -45,31 +45,30 @@ export default function App() {
     const tfLower = (tf || '15m').toLowerCase();
     let durationFull = '15 - 45 Mins (Quick Hit)';
     let durationShort = '15-45m';
-    let baseTargetPct = 0.65; // 0.65% Realistic Target for 15m scalp
+    let baseTargetPct = 0.65;
 
     if (tfLower.includes('5m')) {
       durationFull = '10 - 30 Mins (Scalp Hit)';
       durationShort = '10-30m';
-      baseTargetPct = 0.35; // 0.35% for 10-30m
+      baseTargetPct = 0.35;
     } else if (tfLower.includes('15m')) {
       durationFull = '15 - 45 Mins (Quick Hit)';
       durationShort = '15-45m';
-      baseTargetPct = 0.65; // 0.65% for 15-45m
+      baseTargetPct = 0.65;
     } else if (tfLower.includes('1h')) {
       durationFull = '2 - 8 Hours (Intraday Hit)';
       durationShort = '2-8h';
-      baseTargetPct = 1.45; // 1.45% for 2-8h
+      baseTargetPct = 1.45;
     } else if (tfLower.includes('4h')) {
       durationFull = '1 - 3 Days (Swing Hit)';
       durationShort = '1-3d';
-      baseTargetPct = 3.20; // 3.20% for 1-3d
+      baseTargetPct = 3.20;
     } else if (tfLower.includes('1d')) {
       durationFull = '3 - 7 Days (Position Hit)';
       durationShort = '3-7d';
-      baseTargetPct = 5.80; // 5.80% for 3-7d
+      baseTargetPct = 5.80;
     }
 
-    // Confidence multiplier: 0.8x to 1.3x
     const confMult = 0.8 + (((confidence || 50) - 50) / 50.0) * 0.5;
     const profitPct = roundVal(baseTargetPct * confMult, 2);
     const profitUsdt = roundVal(100 * (profitPct / 100.0), 2);
@@ -429,12 +428,13 @@ export default function App() {
         />
       </div>
 
-      {/* 5. 🔮 NEW FEATURE: AI Sine Wave Price Prediction vs Actual Overlay Chart */}
+      {/* 5. 🔮 AI Dynamic Time-Flow Sine Wave Price Prediction Chart */}
       <div className="mb-6">
         <PredictionWaveChart
           symbol={activeSymbol}
-          klineHistory={analysisData?.indicators?.history || []}
+          screenerData={screenerData}
           signal={analysisData?.signal}
+          klineHistory={analysisData?.indicators?.history || []}
         />
       </div>
 
