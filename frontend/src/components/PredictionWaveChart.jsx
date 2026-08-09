@@ -6,12 +6,12 @@ export default function PredictionWaveChart({ symbol, screenerData, signal, klin
   const [timePhase, setTimePhase] = useState(0);
   const svgRef = useRef(null);
 
-  const activeCoinSymbol = symbol || 'BTCUSDT';
-  const coinDisplayName = activeCoinSymbol.replace('USDT', '') + ' / USDT';
+  const coinSymbol = symbol || 'BTCUSDT';
+  const coinDisplayName = coinSymbol.replace('USDT', '') + ' / USDT';
 
   // Find exact coin metrics from screenerData or signal for 100% accurate price values
   const coinData = useMemo(() => {
-    const found = screenerData?.find(c => c.symbol === activeCoinSymbol);
+    const found = screenerData?.find(c => c.symbol === coinSymbol);
     if (found) {
       return {
         price: found.price,
@@ -23,7 +23,7 @@ export default function PredictionWaveChart({ symbol, screenerData, signal, klin
     }
     
     // Fallback to signal if symbol matches
-    if (signal && signal.symbol === activeCoinSymbol) {
+    if (signal && signal.symbol === coinSymbol) {
       return {
         price: signal.entryPrice || 64860,
         predictedPrice: signal.predictedPrice || signal.tp1 || 65060,
@@ -34,13 +34,13 @@ export default function PredictionWaveChart({ symbol, screenerData, signal, klin
     }
 
     return {
-      price: activeCoinSymbol.includes('BTC') ? 64860.01 : activeCoinSymbol.includes('ETH') ? 1917.50 : activeCoinSymbol.includes('NEAR') ? 1.625 : 76.26,
-      predictedPrice: activeCoinSymbol.includes('BTC') ? 65061.08 : activeCoinSymbol.includes('ETH') ? 1925.00 : activeCoinSymbol.includes('NEAR') ? 1.645 : 76.80,
+      price: coinSymbol.includes('BTC') ? 64860.01 : coinSymbol.includes('ETH') ? 1917.50 : coinSymbol.includes('NEAR') ? 1.625 : 76.26,
+      predictedPrice: coinSymbol.includes('BTC') ? 65061.08 : coinSymbol.includes('ETH') ? 1925.00 : coinSymbol.includes('NEAR') ? 1.645 : 76.80,
       actionCode: 'BUY',
       confidence: 75,
       profitPct: 0.35
     };
-  }, [screenerData, signal, activeCoinSymbol]);
+  }, [screenerData, signal, coinSymbol]);
 
   const { price, predictedPrice, actionCode, confidence, profitPct } = coinData;
 
