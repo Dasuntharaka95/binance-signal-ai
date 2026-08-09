@@ -3,6 +3,7 @@ import Header from './components/Header';
 import PriceTicker from './components/PriceTicker';
 import SignalCard from './components/SignalCard';
 import ChartView from './components/ChartView';
+import PredictionWaveChart from './components/PredictionWaveChart';
 import PairScreener from './components/PairScreener';
 import AccountModal from './components/AccountModal';
 import AccuracyModal from './components/AccuracyModal';
@@ -109,7 +110,7 @@ export default function App() {
         setTickers(filteredTickers);
         setIsConnected(true);
 
-        // Populate Screener Matrix with REALISTIC achievable target profits and withdrawal limits
+        // Populate Screener Matrix
         const screenerItems = filteredTickers.map(t => {
           const score = Math.min(100, Math.max(-100, Math.round(t.priceChangePercent * 12)));
           let action = 'NEUTRAL / HOLD';
@@ -119,7 +120,6 @@ export default function App() {
           else if (score <= -40) { action = 'STRONG SELL'; actionCode = 'SELL'; }
           else if (score <= -15) { action = 'SELL'; actionCode = 'SELL'; }
 
-          // Strictly bind profit & withdrawal to realistic confidence % and timeframe duration
           const metrics = getDurationAndRealisticTargetPct(tf, t.confidence);
           const { durationFull, durationShort, profitPct, profitUsdt, withdrawalUsdt } = metrics;
 
@@ -229,6 +229,8 @@ export default function App() {
             entryPrice: currentPrice,
             suggestedLimitPrice: suggestedLimit,
             suggestedEntryZone: entryZone,
+            predictedPrice: tp1,
+            predictedDirection: actionCode === 'BUY' ? '↗ UPWARD EXPANSION' : '↘ DOWNWARD PULLBACK',
             tp1,
             tp2,
             stopLoss: sl,
@@ -417,7 +419,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* 4. Chart Visualization */}
+      {/* 4. Official TradingView Candlestick Chart */}
       <div className="mb-6">
         <ChartView
           symbol={activeSymbol}
@@ -427,7 +429,16 @@ export default function App() {
         />
       </div>
 
-      {/* 5. Market Signal Screener Filtered by Global Confidence & Matched Limits */}
+      {/* 5. 🔮 NEW FEATURE: AI Sine Wave Price Prediction vs Actual Overlay Chart */}
+      <div className="mb-6">
+        <PredictionWaveChart
+          symbol={activeSymbol}
+          klineHistory={analysisData?.indicators?.history || []}
+          signal={analysisData?.signal}
+        />
+      </div>
+
+      {/* 6. Market Signal Screener Filtered by Global Confidence & Matched Limits */}
       <div className="mb-6">
         <PairScreener
           screenerData={screenerData}
@@ -438,7 +449,7 @@ export default function App() {
         />
       </div>
 
-      {/* 6. Binance API Key Credentials Modal */}
+      {/* 7. Binance API Key Credentials Modal */}
       <AccountModal
         isOpen={isApiModalOpen}
         onClose={() => setIsApiModalOpen(false)}
@@ -448,7 +459,7 @@ export default function App() {
         accountInfo={accountInfo}
       />
 
-      {/* 7. Signal Accuracy & Win Rate Verification Modal */}
+      {/* 8. Signal Accuracy & Win Rate Verification Modal */}
       <AccuracyModal
         isOpen={isAccuracyModalOpen}
         onClose={() => setIsAccuracyModalOpen(false)}
